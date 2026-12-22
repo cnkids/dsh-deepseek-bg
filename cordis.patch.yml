@@ -1,0 +1,9 @@
+# @cnkids/dsh-deepseek-bg bundle patch：把 DeepSeek 官网风格皮肤插入 web profile 名单。
+# 浏览器半边（exports "./client"）注入极光、粒子鲸鱼、星座网格与玻璃拟态皮肤。
+#
+# 安装：
+#   dsh plugin --profile web add @cnkids/dsh-deepseek-bg
+# 装完重启 dsh web / 桌面端生效。
+- insert:
+    - id: dsh-deepseek-bg
+      name: '@cnkids/dsh-deepseek-bg'

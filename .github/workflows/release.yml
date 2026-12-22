@@ -1,0 +1,82 @@
+name: Release
+
+# 推 v* tag 自动：校验版本 → 跑测试 → 发布 npm → 建 GitHub Release 并上传 tgz。
+# 首次发布由维护者手动执行 npm publish；之后在 npmjs.com 为 @cnkids/dsh-deepseek-bg
+# 配置 Trusted Publisher（仓库 cnkids/dsh-deepseek-bg、工作流 .github/workflows/release.yml），
+# CI 即可用 OIDC 短时令牌发布，无需 NPM_TOKEN。
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: 校验 tag 与 package.json 版本一致
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          echo "tag=$TAG package=$PKG"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::tag v$TAG 与 package.json $PKG 不一致"
+            exit 1
+          fi
+      - name: 单元测试
+        run: npm test
+      - name: 语法检查
+        run: npm run check
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # 建 Release 与上传附件
+      id-token: write   # npm Trusted Publishing（OIDC）必需
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted Publishing 要求 npm >= 11.5.1，固定版本避免 @latest 漂移
+      - name: 升级 npm
+        run: npm install -g npm@11.5.1
+      - name: 单元测试
+        run: npm test
+      - name: 发布到 npm
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          if npm view "@cnkids/dsh-deepseek-bg@$V" version >/dev/null 2>&1; then
+            echo "npm 上已存在 @cnkids/dsh-deepseek-bg@$V，跳过发布"
+          else
+            npm publish --provenance --access public
+          fi
+      - name: 打包 tgz
+        run: npm pack
+      - name: 建 Release 并上传附件
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          TGZ="cnkids-dsh-deepseek-bg-$V.tgz"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "release $GITHUB_REF_NAME 已存在，跳过"
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" "$TGZ"
+          gh release edit "$GITHUB_REF_NAME" --draft=false

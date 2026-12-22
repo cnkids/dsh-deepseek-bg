@@ -1,0 +1,14 @@
+# 依赖
+node_modules/
+
+# 打包与覆盖率产物
+*.tgz
+coverage/
+.scannerwork/
+
+# 本地工具与系统文件
+.DS_Store
+*.log
+AGENTS.md
+.agents/
+.superpowers/

@@ -1,0 +1,59 @@
+{
+  "name": "@cnkids/dsh-deepseek-bg",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness 官网风格皮肤：极光/粒子鲸鱼背景 + 侧边栏/输入框/气泡/代码块玻璃拟态，深色与浅色各有一套配色。",
+  "license": "MIT",
+  "author": "cnkids",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cnkids/dsh-deepseek-bg.git"
+  },
+  "homepage": "https://github.com/cnkids/dsh-deepseek-bg#readme",
+  "bugs": {
+    "url": "https://github.com/cnkids/dsh-deepseek-bg/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check lib/client.js && node --check lib/index.js",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "plugin",
+    "theme",
+    "skin",
+    "background",
+    "whale"
+  ]
+}
